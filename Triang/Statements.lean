@@ -4,7 +4,7 @@
 This file states, in Lean 4 / Mathlib, the open problem of whether every closed and
 bounded semialgebraic set `S ⊆ ℝᵏ` admits a semialgebraic triangulation whose size is
 *singly exponential* in `k`, together with weaker intermediate targets, a necessary
-condition (torsion growth), and calibration statements that are already known.
+condition (torsion growth), and two quantitative calibration targets.
 
 Background: Basu–Karisani, *Efficient simplicial replacement of semialgebraic sets*,
 Forum Math. Sigma 11 (2023) e41, call the algorithmic version a "holy grail" of
@@ -16,25 +16,19 @@ a singly exponential triangulation.
 
 ## Scope
 
-* We work over `ℝ` (Basu works over an arbitrary real closed field `R`; the statements
-  over `ℝ` are the natural targets and transfer by Tarski–Seidenberg).
-* We do **not** formalize a model of computation (Blum–Shub–Smale). Instead the
-  "effective" form asks that the triangulating homeomorphism have a *description* of
-  singly exponential complexity. This is the non-uniform shadow of the algorithmic
-  problem: any singly exponential algorithm would produce such a description, and a
-  disproof of the effective form refutes the algorithmic conjecture.
-* "Complexity" of a formula is `s * max 1 d` (number of distinct polynomials times max
-  total degree), following Basu's convention `card(P) · deg(P)`. Coefficient sizes are
-  not counted.
+* All statements here are over ℝ. A transfer of the topological assertions to
+  other real closed fields would need a separate argument.
+* The effective form bounds the graph's algebraic description complexity.
+  Formula length, coefficient sizes and running time are outside this model.
+* Input complexity measures the supplied closed formula. There is no conversion
+  bound assumed for other presentations of the same set.
 
 ## How to use this file (for provers)
 
-Statements of open problems are `def … : Prop`. Targets to prove are `theorem`s ending in
-`sorry`. Where a problem is open in both directions there are two targets (`…` and
-`not_…`); at most one can be proved. Targets tagged **[KNOWN]** are true by the
-literature and are included for calibration; formalizing them is a large but well-defined
-project and is not the main goal. Targets tagged **[PLUMBING]** are implications whose
-mathematical content is standard but whose Mathlib infrastructure is missing.
+The open problems are `def … : Prop`. Start from a single goal in `Problems/`.
+The two directions of an open conjecture are alternative targets. Prove at
+most one. The calibration targets ask for quantitative versions of known
+constructions, including a graph complexity bound for triangulation.
 
 Do not change any `def` in this file; prove the `theorem`s as stated. If a statement
 appears to be false or exploitable for a trivial reason, report it instead of using the
@@ -241,7 +235,7 @@ def integralHomology {k : ℕ} (S : Set (RSpace k)) (i : ℕ) : ModuleCat.{0} �
   ((AlgebraicTopology.singularHomologyFunctor (ModuleCat.{0} ℤ) i).obj
     (ModuleCat.of ℤ ℤ)).obj (TopCat.of S)
 
-/-- The torsion subgroup of `Hᵢ(S; ℤ)` is finite and `log₂ |tors Hᵢ(S; ℤ)| ≤ B k sd`,
+/-- The torsion subgroup of `Hᵢ(S; ℤ)` is finite and `⌊log₂ |tors Hᵢ(S; ℤ)|⌋ ≤ B i k sd`,
 for the homological degrees `i` selected by `degs`. -/
 def TorsionWithin (degs : ℕ → Prop) (B : ℕ → ℕ → ℕ → ℕ) : Prop :=
   ∀ (k : ℕ) (φ : ClosedFormula k), Bornology.IsBounded φ.realization →
@@ -252,11 +246,9 @@ def TorsionWithin (degs : ℕ → Prop) (B : ℕ → ℕ → ℕ → ℕ) : Prop
 
 /-- A *Leray cover* of every closed bounded semialgebraic set by at most `B k sd` closed
 semialgebraic pieces, each of complexity at most `B k sd`, such that every nonempty
-intersection of pieces is contractible. Basu–Karisani (§2.4.1) note that a singly
-exponential construction of such covers would give all Betti numbers in singly
-exponential time. Intersections of pieces have complexity at most the sum of the pieces'
-complexities, so such a cover does not suffer the degree compounding that makes their
-recursive simplicial replacement cost `(sd)^(k^O(ℓ))`. -/
+intersection of pieces is contractible. The direct intersection formula
+uses at most the sum of the polynomial counts and the largest degree.
+Thus M pieces of complexity at most B give complexity at most M·B². -/
 def LerayCoverWithin (B : ℕ → ℕ → ℕ) : Prop :=
   ∀ (k : ℕ) (φ : ClosedFormula k), Bornology.IsBounded φ.realization →
     ∃ (M : ℕ) (U : Fin M → ClosedFormula k),
@@ -278,15 +270,13 @@ even the existence of such a triangulation is open. -/
 def SinglyExpTriangulation : Prop :=
   ∃ C : ℕ, TriangulationSizeWithin (singlyExp C)
 
-/-- **Intermediate target.** Singly exponential homotopy model. The best known bound,
-from Basu–Karisani with `ℓ ≈ k`, is `(sd)^(k^O(k))`, which is *worse* than the
-`(sd)^(2^O(k))` of cylindrical decomposition. -/
+/-- **Intermediate target.** Singly exponential homotopy model. A truncated
+homological equivalence by itself does not give a homotopy equivalence. -/
 def SinglyExpHomotopyModel : Prop :=
   ∃ C : ℕ, HomotopyModelWithin (singlyExp C)
 
 /-- **Intermediate target.** Quasi-singly exponential homotopy model, `(sd)^(k^O(log k))`.
-This would follow from reducing the recursion depth in Basu–Karisani's construction to
-`O(log k)`, as divide-and-conquer did for roadmaps. It would already be new. -/
+The equivalence must still hold in all dimensions. -/
 def QuasiSinglyExpHomotopyModel : Prop :=
   ∃ C : ℕ, HomotopyModelWithin (quasiSinglyExp C)
 
@@ -294,67 +284,16 @@ def QuasiSinglyExpHomotopyModel : Prop :=
 def SinglyExpLerayCover : Prop :=
   ∃ C : ℕ, LerayCoverWithin (singlyExp C)
 
-/-- **Necessary condition.** `log₂ |tors Hᵢ(S; ℤ)| ≤ (sd)^(k^O(1))` in *every* degree.
-A simplicial complex with `N` simplices has `log |torsion| = O(N)` (Hadamard bound on
-the boundary matrices), so `SinglyExpHomotopyModel` implies this. A family violating it
-would refute all of the conjectures above. -/
+/-- **Necessary condition.** `⌊log₂ |tors Hᵢ(S; ℤ)|⌋ ≤ (sd)^(k^O(1))` in every degree.
+Failure rules out singly exponential homotopy models and both forms of singly
+exponential triangulation. -/
 def SinglyExpTorsion : Prop :=
   ∃ C : ℕ, TorsionWithin (fun _ => True) (fun _ k sd => singlyExp C k sd)
 
-/-! ## Targets: open problems (prove exactly one of each pair) -/
+/-! ## Unresolved targets
 
-theorem singlyExpEffectiveTriangulation : SinglyExpEffectiveTriangulation := by
-  sorry
-
-theorem not_singlyExpEffectiveTriangulation : ¬ SinglyExpEffectiveTriangulation := by
-  sorry
-
-theorem singlyExpTriangulation : SinglyExpTriangulation := by
-  sorry
-
-theorem not_singlyExpTriangulation : ¬ SinglyExpTriangulation := by
-  sorry
-
-theorem singlyExpHomotopyModel : SinglyExpHomotopyModel := by
-  sorry
-
-theorem not_singlyExpHomotopyModel : ¬ SinglyExpHomotopyModel := by
-  sorry
-
-theorem quasiSinglyExpHomotopyModel : QuasiSinglyExpHomotopyModel := by
-  sorry
-
-theorem singlyExpLerayCover : SinglyExpLerayCover := by
-  sorry
-
-theorem not_singlyExpLerayCover : ¬ SinglyExpLerayCover := by
-  sorry
-
-/-- The cheapest test of the whole programme: prove the torsion bound in all degrees, or
-build a family of sets whose torsion grows faster. -/
-theorem singlyExpTorsion : SinglyExpTorsion := by
-  sorry
-
-theorem not_singlyExpTorsion : ¬ SinglyExpTorsion := by
-  sorry
-
-/-! ## Calibration: known results [KNOWN] -/
-
-/-- **[KNOWN]** Cylindrical algebraic decomposition gives effective triangulations of
-doubly exponential size and complexity (BPR, *Algorithms in Real Algebraic Geometry*,
-Thm. 5.43 and §5.7). -/
-theorem doublyExpEffectiveTriangulation :
-    ∃ C : ℕ, EffectiveTriangulationWithin (doublyExp C) := by
-  sorry
-
-/-- **[KNOWN]** Torsion in each *fixed* degree `i` is singly exponential:
-`log₂ |tors Hᵢ(S;ℤ)| ≤ (sd)^(k^O(i))`. This follows from Basu–Karisani, Thm. 1
-(a simplicial complex of size `(sd)^(k^O(ℓ))` homologically `ℓ`-equivalent to `S`, with
-`ℤ` coefficients) together with the Hadamard bound. -/
-theorem fixedDegreeTorsion :
-    ∃ C : ℕ, TorsionWithin (fun _ => True)
-      (fun i k sd => sd ^ ((k + 1) ^ (C * (i + 1)))) := by
-  sorry
+Each unfinished theorem is in its own file under `Problems/`. A proof that
+imports these statements cannot use an unfinished goal as a premise. -/
 
 /-! ## Implications between the statements -/
 
@@ -377,8 +316,8 @@ theorem size_implies_homotopyModel {B : ℕ → ℕ → ℕ} (h : TriangulationS
   obtain ⟨T, hT⟩ := h k φ hb
   exact ⟨T.N, T.K, T.finite_faces, hT, ⟨T.homeo.toHomotopyEquiv⟩⟩
 
-/-- Sanity check: the singly exponential bound is below the doubly exponential one, so
-the main conjecture strengthens the known theorem. -/
+/-- For a positive base, the singly exponential bound is at most the
+corresponding doubly exponential bound. -/
 theorem singlyExp_le_doublyExp (C k sd : ℕ) (hsd : 1 ≤ sd) :
     singlyExp C k sd ≤ doublyExp C k sd := by
   unfold singlyExp doublyExp
@@ -396,16 +335,8 @@ theorem singlyExp_implies_homotopyModel
   obtain ⟨C, hC⟩ := h
   exact ⟨C, size_implies_homotopyModel hC⟩
 
-/-- **[PLUMBING]** A singly exponential homotopy model forces singly exponential torsion.
-Needs: singular homology of `|K|` agrees with simplicial homology, and the Hadamard bound
-for torsion of an integer chain complex. -/
-theorem homotopyModel_implies_torsion
-    (h : SinglyExpHomotopyModel) : SinglyExpTorsion := by
-  sorry
-
-/-- So disproving the torsion bound refutes every conjecture above. -/
-theorem not_torsion_implies_not_triangulation
-    (h : ¬ SinglyExpTorsion) : ¬ SinglyExpTriangulation :=
-  fun ht => h (homotopyModel_implies_torsion (singlyExp_implies_homotopyModel ht))
+/- The proofs of `homotopyModel_implies_torsion` and
+`not_torsion_implies_not_triangulation` are in Triang.HomotopyModel,
+which imports these statements. Import Triang for both. -/
 
 end SemialgebraicTriangulation
