@@ -30,6 +30,8 @@ from the library build.
 | `singlyExpLerayCover` / `not_…` | open | closed pieces with contractible nonempty intersections |
 | `singlyExpComponentCover` | open | multinerve: each component of each intersection contractible; weaker than Leray |
 | `singlyExpAcyclicComponentCover` | open | each component of each intersection integrally acyclic; weakest cover target |
+| `singlyExpBasicTorsion` | open | torsion for basic closed sets (one clause); implies the general bound given neighbourhood retracts |
+| `singlyExpSmoothTorsion` | open | torsion for compact smooth hypersurface pieces; implies the general bound given retracts and Sard |
 | `singlyExpTorsion` / `not_…` | open | necessary for singly exponential triangulations and homotopy models |
 | `doublyExpEffectiveTriangulation` | calibration | needs quantitative bounds for both faces and graph complexity |
 | `fixedDegreeTorsion` | calibration | the geometric replacement step of Basu–Karisani Thm 1 remains to be formalized |
@@ -126,6 +128,24 @@ torsion bound alone leaves the quasi-singly exponential case open.
   and the implications `Leray ⇒ contractible components ⇒ acyclic components`
   are also proved. See `notes/strategies.md` for this and for unformalized
   research directions.
+* `smoothTorsion_implies_torsion` in `Triang/SmoothReduction.lean` reduces
+  `SinglyExpTorsion` to compact pieces of smooth algebraic hypersurfaces, with
+  `C ↦ 6C+11`. It assumes two qualitative classical facts:
+  `NeighborhoodRetracts` (bounded closed semialgebraic sets are neighbourhood
+  retracts) and `FiniteCriticalValues` (semialgebraic Sard). The proof has
+  two retractions, and integral homology of a retract is a direct summand.
+  - `basicTorsion_implies_torsion` (`Triang/UnionTorsion.lean`) handles unions.
+    A union of `M ≤ (4c+3)^k` clauses is a retract of one basic closed set
+    in `ℝ^(3k+2)`. Pairs `(t_a,z_a)`, `a ≤ k`, select a clause through
+    `∏ᵢ(z_a-(i+1)t_a) = 0` and `t_a·qᵢ(x)·∏_{ℓ≠i}(z_a-(ℓ+1)t_a)² ≥ 0`. The
+    section uses `Colored.partition`, a `k+1`-colored partition of unity
+    built from shifted cube grids with no triangulation. Its complexity is
+    `(sd)^O(k)` (`complexity_encode`).
+  - `smoothTorsion_implies_basicTorsion` is Milnor's doubling:
+    `Z = {y² = ∏(g+ε) - δ, g+ε ≥ 0}` with `δ` a regular value. `∇G ≠ 0` on `Z`
+    and every `g+ε > 0`, so `Z` is open and closed in `G = 0`. The section
+    `x ↦ (x, √(F x - δ))` and projection give the retraction.
+    The manifold with boundary is never built.
 * `degreeZeroTorsion` holds in every dimension. The conditional theorem
   `fixedDegreeTorsion_of_vertices` isolates the remaining geometric input for
   `fixedDegreeTorsion`. For `k ≥ 2` and `i ≥ 1` it suffices to embed the

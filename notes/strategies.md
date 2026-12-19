@@ -6,7 +6,13 @@ We have not checked any of these results for novelty against the literature.
 
 ---
 
-## 1. Smooth hypersurface reduction for basic closed sets [math]
+## 1. Smooth hypersurface reduction [Lean, conditional on two classical facts]
+
+**Formalized.** `smoothTorsion_implies_torsion`: `NeighborhoodRetracts →
+FiniteCriticalValues → SinglyExpSmoothTorsion → SinglyExpTorsion`. Both
+hypotheses are qualitative and classically true. See §1.3 for unions
+(`basicTorsion_implies_torsion`) and `Triang/SmoothReduction.lean` for the
+doubling. The paper argument below is kept for reference.
 
 Let `S = {p_1 ≥ 0, …, p_s ≥ 0} ⊆ ℝ^k` be bounded, `deg p_i ≤ d`, and add
 `p_0 = R² − |x|²`, which is redundant for `R` large. For `ε > 0` put
@@ -88,7 +94,16 @@ not semialgebraic in general. So the concrete question is:
 Any polynomial-map realization of the attaching maps would bound their
 degrees by the number of preimages of a regular value.
 
-### 1.3 Unions of basic closed sets [open]
+### 1.3 Unions of basic closed sets [Lean, resolved]
+
+Resolved by the colored-selection encoding: a union of `M` clauses is a
+retract of one basic closed set in `ℝ^(3k+2)` of complexity `(sd)^O(k)`
+(`Triang/UnionReduction.lean`, `Triang/UnionTorsion.lean`). The colored
+partition of unity comes from `k+1` shifted cube grids (`Triang/ColoredPartition.lean`).
+A coordinate is near a wall of at most one grid, so some color is always
+away from all walls. No triangulation is needed.
+
+Original notes on the obstacles:
 
 `small_clause_cover` writes any closed formula as a union of at most
 `(4c+3)^k` basic closed sets `B_j`. The Milnor product smooths
