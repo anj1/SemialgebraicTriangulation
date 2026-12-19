@@ -1,0 +1,196 @@
+# Research directions for the torsion and homotopy-model targets
+
+Status key: **[Lean]** checked in this repository, **[math]** argued here
+on paper and not formalized, **[open]** not known to us.
+We have not checked any of these results for novelty against the literature.
+
+---
+
+## 1. Smooth hypersurface reduction for basic closed sets [math]
+
+Let `S = {p_1 ≥ 0, …, p_s ≥ 0} ⊆ ℝ^k` be bounded, `deg p_i ≤ d`, and add
+`p_0 = R² − |x|²`, which is redundant for `R` large. For `ε > 0` put
+`F_ε = ∏_{i=0}^{s} (p_i + ε)`, of degree at most `sd + 2`, and
+
+    M = M_{ε,δ} = {p_i + ε ≥ 0 ∀ i,  F_ε ≥ δ}.
+
+**Claim.** For suitable `0 < δ ≪ ε`, `Tor H_i(S;ℤ)` embeds in `Tor H_i(DM;ℤ)`
+for every `i`. Here `DM` is a union of compact connected components of the
+smooth hypersurface `Z(y² − F_ε(x) + δ) ⊆ ℝ^{k+1}`. In fact `H_i(S)` is a
+direct summand of `H_i(DM)`.
+
+Checks of each step:
+
+1. *`S ⊆ M`.* On `S` every factor is `≥ ε`, so `F_ε ≥ ε^{s+1}`. It suffices
+   to take `δ < ε^{s+1}`.
+2. *`M ⊆ U` for a retracting neighbourhood `U` of `S`.* `M ⊆ S_ε := {p_i ≥ −ε ∀i}`.
+   The `S_ε` are compact (because of `p_0`), decrease, and intersect in `S`.
+   So `S_ε ⊆ U` for small `ε`. Compact semialgebraic sets are neighbourhood
+   retracts (they are triangulable ENRs). Then `S → M → U → S` is the
+   identity, which makes `H_i(S)` a direct summand of `H_i(M)`.
+3. *`M` is a compact smooth manifold with boundary.* On `M` every factor is
+   in fact `> 0`, because the product is `≥ δ > 0`. The sign vector of the
+   factors is locally constant on `{F_ε > 0}`, so `M` is a union of connected
+   components of `{F_ε ≥ δ}`. Semialgebraic Sard gives finitely many critical
+   values of `F_ε`. For every other `δ`, `M` is a smooth manifold with boundary
+   `M ∩ F_ε^{-1}(δ)`.
+4. *The double is a smooth algebraic hypersurface piece.* Let
+   `G(x,y) = y² − F_ε(x) + δ`. Then `∇G = (−∇F_ε, 2y)` vanishes only where
+   `y = 0` and `F_ε = δ`, `∇F_ε = 0`. Those points are excluded because `δ` is
+   a regular value. The set `DM = Z(G) ∩ (M × ℝ)` equals
+   `Z(G) ∩ ({p_i + ε > 0 ∀ i} × ℝ)`, so it is open and closed in `Z(G)`. It is
+   also compact, and `deg G ≤ sd + 2`.
+5. *Retraction.* `x ↦ (x, √(F_ε(x) − δ))` is a continuous section of the
+   projection `DM → M`. So `H_i(M)` is a direct summand of `H_i(DM)`.
+
+The ambient dimension rises by one and the base `sd` by two, so the
+singly exponential shape is preserved.
+
+**What the reduction does not give.** On a compact smooth hypersurface,
+Morse theory gives a CW structure with at most `D(D−1)^k` cells,
+`D = deg G`. However, a cell count alone does not bound torsion. The Moore
+space `M(ℤ/m, n)` has three cells for every `m`. The difficulty moves
+entirely to the incidence numbers. See §1.2.
+
+### 1.1 Reformulation: only the exponent of the torsion matters [math]
+
+By universal coefficients, `dim H_i(X;𝔽_p) = b_i + t_i(p) + t_{i−1}(p)`,
+where `t_i(p)` is the number of `p`-primary cyclic summands of
+`Tor H_i(X;ℤ)`. Betti number bounds of Milnor–Thom–Basu type hold for every
+coefficient field: Morse-theoretic and Mayer–Vietoris arguments do not
+depend on the field. They give `t_i(p) ≤ N := (O(sd))^k` uniformly in `p`.
+Write `Tor H_i ≅ ⊕_{j ≤ r} ℤ/m_j` with `m_1 | ⋯ | m_r`. Then `r ≤ N`, and
+
+    log₂ |Tor H_i| ≤ N · log₂ m_r.
+
+**Consequence:** `SinglyExpTorsion` is equivalent to a singly exponential
+bound on `log₂` of the *exponent* of `Tor H_i`. The number of cyclic factors
+is already controlled. Formalizing this would require field-coefficient
+Betti bounds, which the repository does not have.
+
+### 1.2 What would finish the smooth case [open]
+
+For a chain complex of free groups with `N` generators and integer
+incidence entries bounded by `E`, Hadamard's inequality applied to a
+nonzero maximal minor gives `|Tor H_i| ≤ (E√N)^N`. So a cell structure
+with singly exponentially many cells, whose incidence numbers have
+singly exponential *bit size*, suffices. Morse–Smale incidence numbers are
+signed counts of gradient trajectories, that is, intersection numbers of
+unstable and stable manifolds inside a level set. If those manifolds could
+be chosen semialgebraic with controlled complexity, Bezout or Milnor–Thom
+bounds on isolated intersection points would bound `E`. Gradient flows are
+not semialgebraic in general. So the concrete question is:
+
+> Does a compact smooth hypersurface of degree `D` in `ℝ^{k+1}` admit a
+> cell or handle structure with `D^{O(k)}` cells whose attaching maps are
+> semialgebraic of complexity `D^{O(k)}`?
+
+Any polynomial-map realization of the attaching maps would bound their
+degrees by the number of preimages of a regular value.
+
+### 1.3 Unions of basic closed sets [open]
+
+`small_clause_cover` writes any closed formula as a union of at most
+`(4c+3)^k` basic closed sets `B_j`. The Milnor product smooths
+intersections. Unions are the problem:
+
+* Choosing the `δ_j` generically makes the boundaries of the `M_j`
+  transverse. This gives a manifold with corners. Rounding corners is
+  standard topologically but not algebraic with controlled degree.
+* Mayer–Vietoris over the `B_J` fails because, as noted, torsion can come
+  from differentials between torsion-free terms.
+* Gabrielov–Vorobjov compact approximations keep the monotone Boolean
+  structure, so they also produce unions.
+
+The component-cover result in §2 handles unions differently: the union
+structure is moved into the cover hypothesis.
+
+---
+
+## 2. Multinerve reduction [Lean]
+
+`Triang/ComponentCarrier.lean` and `Triang/ComponentTorsion.lean` prove:
+
+* `SinglyExpComponentCover`: closed pieces in which each **connected
+  component** of each nonempty intersection is **contractible**.
+  Disconnected intersections are allowed.
+* `singlyExpLerayCover_implies_componentCover`: the new target is weaker
+  than `SinglyExpLerayCover`.
+* `componentCover_implies_torsion_of_compatible`:
+  `CompatibleTriangulations → SinglyExpComponentCover → SinglyExpTorsion`,
+  with `C ↦ C + 9`.
+
+**How the multinerve is avoided.** The multinerve is never built.
+The existing label scheme needs the cone used for an ordered simplex to
+depend only on the vertex labels. For the multinerve, the cone must live
+on the *component* of the cell `⋂_{i ∋ vertices} U_i` that contains the
+simplex. The new label of a point `x` is the pair
+
+    (weak sign pattern s of x for all cover polynomials,
+     the connected component of W_s = {y : pattern(y) ⊇ s} containing x).
+
+`W_s` is a single closed clause in the cover polynomials, so
+`component_count` bounds its components by `(4B³+3)^k`. That component of
+`W_s` is connected and lies in every piece containing `x`. Therefore it
+determines the component of *every* intersection through `x`. The alphabet
+has at most `((4B³+3)²)^k` letters, which is still singly exponential.
+The number of multinerve faces never enters.
+
+### 2.1 Integrally acyclic components [Lean]
+
+`Triang/AcyclicCarrier.lean` and `Triang/AcyclicComponentTorsion.lean` weaken
+the hypothesis further:
+
+* `IntegrallyAcyclic C`: `C` is path-connected and `H_i(C;ℤ) = 0` for
+  `i ≥ 1`, using Mathlib singular homology.
+* `SinglyExpAcyclicComponentCover`: each connected component of each nonempty
+  intersection is integrally acyclic.
+* `acyclicComponentCover_implies_torsion_of_compatible`:
+  `CompatibleTriangulations → SinglyExpAcyclicComponentCover → SinglyExpTorsion`.
+* `singlyExpLerayCover_implies_acyclicComponentCover` and
+  `singlyExpComponentCover_implies_acyclic`: the chain of weakenings
+  `Leray ⇒ contractible components ⇒ acyclic components`.
+
+**Proof idea.** The cone operators of the label scheme are replaced by
+*chosen fillings*. A region `R` fills if every augmented singular cycle
+supported in `R` bounds a chain supported in `R` (`Fills`). Path-connected
+regions with vanishing positive homology fill (`fills_of_acyclic`). In
+degrees `≤ 1` a fan of paths from a base point gives the filling. In higher
+degrees a cycle is pulled back to `R`, filled there using the vanishing
+homology, and pushed forward. The acyclic carrier homotopy and the label
+lifting go through with `fill` in place of `Fan.lift`. The lift only needs
+a filling of one specific chain per label tuple, never a chain-level
+contraction. The torsion count is then the same as in `LabelTorsion`.
+
+**What remains for an unconditional torsion theorem.**
+
+1. `CompatibleTriangulations`. This is qualitative and true by classical
+   triangulation theorems (Hardt–Lambrechts–Turchin–Volić §2), but it is not
+   formalized.
+2. Constructing singly exponential covers with acyclic components. This is
+   the real geometric content. The Basu–Pollack–Roy covers have contractible
+   pieces but uncontrolled intersections. Note that *components* of
+   intersections are now allowed to be many. Only their acyclicity matters,
+   and their number never enters the bound.
+
+---
+
+## 3. Balanced simplicial replacement [open]
+
+Sanity check of the target recurrence: `T(k,ℓ) ≤ T(k,⌈ℓ/2⌉)^{k^{c}}` with
+`T(k,1) = (sd)^{k^{O(1)}}` gives `T(k,k) = (sd)^{k^{O(1) + c·log₂ k}}`.
+That is exactly `quasiSinglyExp`. The Basu–Karisani recursion instead has
+the form `T(ℓ) = T(ℓ−1)^{k^c}`, because the nerve lemma for
+`ℓ`-equivalence needs `p`-fold intersections to be `(ℓ−p)`-connected. Each
+level repairs these one degree at a time.
+
+A batched step would need a gluing statement of the following form:
+
+> Given a cover whose `p`-fold intersections have `(⌈ℓ/2⌉ − p)`-equivalent
+> models of size `T`, produce `ℓ`-equivalent models of all `p`-fold
+> intersections with `p ≤ ℓ` simultaneously, in size `T^{k^{O(1)}}`.
+
+The analogous halving in roadmap algorithms (Basu–Roy–Safey El
+Din–Schost) works because connectivity is a 0-dimensional property that
+glues along a codimension-`k/2` slice. We know no analogue of that
+slicing argument for higher connectivity, so this item stays [open].

@@ -28,6 +28,8 @@ from the library build.
 | `singlyExpHomotopyModel` / `not_…` | open | requires full homotopy equivalence, beyond a truncated replacement |
 | `quasiSinglyExpHomotopyModel` | open | `(sd)^(k^O(log k))`; would already be new |
 | `singlyExpLerayCover` / `not_…` | open | closed pieces with contractible nonempty intersections |
+| `singlyExpComponentCover` | open | multinerve: each component of each intersection contractible; weaker than Leray |
+| `singlyExpAcyclicComponentCover` | open | each component of each intersection integrally acyclic; weakest cover target |
 | `singlyExpTorsion` / `not_…` | open | necessary for singly exponential triangulations and homotopy models |
 | `doublyExpEffectiveTriangulation` | calibration | needs quantitative bounds for both faces and graph complexity |
 | `fixedDegreeTorsion` | calibration | the geometric replacement step of Basu–Karisani Thm 1 remains to be formalized |
@@ -109,6 +111,21 @@ torsion bound alone leaves the quasi-singly exponential case open.
   sign patterns suffice as vertex labels. Chains reconstructed from the labels
   preserve the homology classes of ordered cycles. Only degrees below `k`
   require counting, since the top degree has trivial torsion.
+* `acyclicComponentCover_implies_torsion_of_compatible` in
+  `Triang/AcyclicComponentTorsion.lean` weakens the Leray hypothesis to
+  `SinglyExpAcyclicComponentCover`, with `C+9`. Intersections may be
+  disconnected, and each connected component only needs to be path-connected
+  with vanishing integral homology in positive degrees. The multinerve
+  itself is never built. A vertex label is the joint weak sign pattern
+  together with the component of the corresponding weak sign region. That
+  region is one closed clause, so `component_count` bounds its components,
+  and it determines the component of every intersection through the point.
+  The alphabet has at most `((4B³+3)²)^k` letters. Cones are replaced by
+  fillings chosen by acyclicity (`Chains.Fills`, `fills_of_acyclic`). The
+  contractible-component version `componentCover_implies_torsion_of_compatible`
+  and the implications `Leray ⇒ contractible components ⇒ acyclic components`
+  are also proved. See `notes/strategies.md` for this and for unformalized
+  research directions.
 * `degreeZeroTorsion` holds in every dimension. The conditional theorem
   `fixedDegreeTorsion_of_vertices` isolates the remaining geometric input for
   `fixedDegreeTorsion`. For `k ≥ 2` and `i ≥ 1` it suffices to embed the
