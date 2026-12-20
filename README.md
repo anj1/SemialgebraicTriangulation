@@ -1,9 +1,14 @@
-# Singly exponential semialgebraic triangulation — Lean problem statements
+# Lower bounds for semialgebraic triangulation in Lean
 
-`Triang/Statements.lean` states, in Lean 4 with Mathlib, whether every closed and bounded
-semialgebraic set `S ⊆ ℝᵏ` defined by `s` polynomials of degree at most `d` admits a
-semialgebraic triangulation with `(sd)^(k^O(1))` simplices. The best known bound, from
-cylindrical algebraic decomposition, is `(sd)^(2^O(k))`.
+**Both singly exponential triangulation conjectures in this repository are false.**
+For every integer `n ≥ 10`, `Lower.hard_inputs` constructs a bounded closed formula
+of size at most `n^25` in at most `n^25 − 1` variables, using polynomials of degree
+at most three. Any finite geometric simplicial complex homeomorphic to its
+realization has at least `2^(2^n)` vertices. The homeomorphism can be arbitrary.
+
+The parameter `n` counts composition steps. The lower bound exceeds every
+singly exponential bound in the formal statement. The question of small
+homotopy models and the integral torsion bound remain open.
 
 ## Build
 
@@ -11,6 +16,53 @@ cylindrical algebraic decomposition, is `(sd)^(2^O(k))`.
 * Mathlib pinned to `d13f23b723b8a846827a245b89c10fc7d3f11612` (the revision used by
   `openai/math`), see `lakefile.lean`.
 * `lake exe cache get && lake build`. The file imports only the parts of Mathlib it needs.
+* Run `lake env lean Problems/not_singlyExpTriangulation.lean` and
+  `lake env lean Problems/not_singlyExpEffectiveTriangulation.lean` to check the
+  original negative targets and print their axiom dependencies.
+
+## How the lower bound works
+
+1. **Force iterates with cubic equations.** In the cube `[-1,1]^(3+2n)`,
+   mark the zero and one loci of each coordinate and the equations
+   `(2a² − b²)d = cb²` for all coordinate quadruples. When `b,d ≠ 0` these
+   express `f(a/b) = c/d` for `f(x) = 2x² − 1`. A continuous map preserving
+   all these zero loci in both directions preserves this relation.
+   With two unused coordinates set to zero, approach the point by setting
+   them to `(tz,t)` for small positive `t`. Their ratio represents any
+   intermediate value `z`. Apply the preceding relation twice at the same
+   perturbed point, then take the limit in the surviving coordinates.
+   Each extra pair doubles the length of the iterate. See `Lower.Preserves.iter`.
+2. **Count forced points.** On the line `(x,1,0,…,0)`, the relation after
+   `n` steps is `f^[2^n](x) = 0`. Every value strictly between −1 and 1
+   has two distinct preimages in that interval. The resulting finite set
+   of `2^(2^n)` points is preserved by all the maps above.
+3. **Make the marks topological.** Attach a separate cube over each test
+   locus and two more over the whole base. For base dimension `k`, marker
+   `i` uses `Dᵢ = (k+1)(i+1)` extra coordinates, disjoint from the others.
+   Each open set meeting a piece contains a copy of ℝ^Dᵢ in that piece.
+   The piece embeds in ℝ^(k+Dᵢ). These dimension intervals are disjoint.
+   The interiors are dense in their respective pieces, so every
+   self-homeomorphism preserves each piece. The two whole-base markers
+   intersect in the base, and intersecting each remaining marker with
+   the base recovers its test. See `Lower.Layout.preserved` and
+   `Lower.Layout.restrict_base`.
+4. **Force vertices.** Positive rescaling and renormalization of barycentric
+   coordinates gives self-homeomorphisms of any finite geometric complex.
+   Every nonvertex has infinitely many images. Hence any finite subset
+   preserved by all self-homeomorphisms consists of vertices.
+   See `Lower.invariant_bound`.
+5. **Compare growth.** The formulas share box and coordinate equations.
+   There are at most `k⁴ + 2k + 2` markers. The estimates in
+   `Triang/LowerBound.lean` give the polynomial size and dimension bounds
+   above. For any fixed exponent constant `C`, eventually
+   `n^(25(C+1)) < 2^n`, contradicting the proposed face bound.
+
+The dimension comparison in step 3 is also checked in Lean. A continuous
+injection losing one dimension could be iterated to compress arbitrarily
+many coordinates. The proof uses a simplex skeleton with nonzero top
+homology, extends the inverse of its embedding by Tietze's theorem, and
+retracts a polyhedral neighbourhood onto the skeleton. This contradicts
+vanishing of homology above the ambient dimension. See `Lower.dimension_le`.
 
 ## What to prove
 
@@ -18,13 +70,13 @@ The definitions are in `Triang/Statements.lean`. Use `import Triang` for the
 checked library. Each unfinished theorem has its own file in `Problems/` so
 that no open goal or opposing conjecture is available as a premise. For
 example, run `lake env lean Problems/fixedDegreeTorsion.lean` to work on that
-goal. These files still contain the original placeholders and are excluded
-from the library build.
+goal. Files under `Problems/` are excluded from the library build. The four
+resolved triangulation files now check the results exported by `Triang`.
 
 | Target | Status | Notes |
 |---|---|---|
-| `singlyExpEffectiveTriangulation` / `not_…` | open | main conjecture; homeomorphism must also have singly exponential description |
-| `singlyExpTriangulation` / `not_…` | open | existence of small triangulations only |
+| `singlyExpEffectiveTriangulation` / `not_…` | disproved | `not_singlyExpEffectiveTriangulation` follows from failure of the face bound |
+| `singlyExpTriangulation` / `not_…` | disproved | `not_singlyExpTriangulation` follows from `Lower.hard_inputs` |
 | `singlyExpHomotopyModel` / `not_…` | open | requires full homotopy equivalence, beyond a truncated replacement |
 | `quasiSinglyExpHomotopyModel` | open | `(sd)^(k^O(log k))`; would already be new |
 | `singlyExpLerayCover` / `not_…` | open | closed pieces with contractible nonempty intersections |

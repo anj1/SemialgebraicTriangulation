@@ -2,7 +2,7 @@ import Triang
 
 namespace SemialgebraicTriangulation
 
-theorem singlyExpEffectiveTriangulation : SinglyExpEffectiveTriangulation := by
-  sorry
+-- The face bound already fails without imposing a graph complexity bound.
+#check not_singlyExpEffectiveTriangulation
 
 end SemialgebraicTriangulation

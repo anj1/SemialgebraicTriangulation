@@ -2,7 +2,8 @@ import Triang
 
 namespace SemialgebraicTriangulation
 
-theorem not_singlyExpEffectiveTriangulation : ¬ SinglyExpEffectiveTriangulation := by
-  sorry
+-- The named theorem is part of the checked library in Triang.LowerBound.
+example : ¬ SinglyExpEffectiveTriangulation := not_singlyExpEffectiveTriangulation
+#print axioms not_singlyExpEffectiveTriangulation
 
 end SemialgebraicTriangulation

@@ -2,7 +2,8 @@ import Triang
 
 namespace SemialgebraicTriangulation
 
-theorem singlyExpTriangulation : SinglyExpTriangulation := by
-  sorry
+-- The proposed bound is false. This family forces too many vertices.
+#check Lower.hard_inputs
+#check not_singlyExpTriangulation
 
 end SemialgebraicTriangulation

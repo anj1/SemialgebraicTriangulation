@@ -17,3 +17,4 @@ import Triang.UnionTorsion
 import Triang.SmoothReduction
 import Triang.CompactSmoothReduction
 import Triang.FermatReduction
+import Triang.LowerBound
