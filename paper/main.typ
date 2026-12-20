@@ -1306,14 +1306,8 @@ lake env lean Problems/not_singlyExpEffectiveTriangulation.lean
 Generative AI tools were used extensively in this work. GPT-6.3 Astra
 (OpenAI) @OpenAI26 was used to explore the conjectures, develop proof
 strategies and derive intermediate results. Claude Opus 5.5 (Anthropic)
-@Ant26 was used to draft the manuscript. The author independently verified
-all mathematical arguments and references, revised the manuscript, and takes
+@Ant26 was used to draft the manuscript. The author checked the arguments and takes
 full responsibility for its correctness and originality.
-
-#heading(numbering: none)[Acknowledgements]
-// TODO: acknowledgements. Check the target journal's policy on disclosing
-// the use of AI tools in preparing the manuscript and the formal proof.
-To be added.
 
 #set text(size: 10pt)
 #bibliography("refs.bib", style: "springer-mathphys", title: [References])
