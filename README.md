@@ -1,14 +1,24 @@
 # Lower bounds for semialgebraic triangulation in Lean
 
-**Both singly exponential triangulation conjectures in this repository are false.**
-For every integer `n ≥ 10`, `Lower.hard_inputs` constructs a bounded closed formula
-of size at most `n^25` in at most `n^25 − 1` variables, using polynomials of degree
-at most three. Any finite geometric simplicial complex homeomorphic to its
-realization has at least `2^(2^n)` vertices. The homeomorphism can be arbitrary.
+**Even a single quartic equation can require doubly exponentially many
+vertices.** For every `m ≥ 279`, there is a real polynomial of degree
+exactly four whose zero set is compact in `[-1,1]^m`. Every finite
+geometric simplicial complex homeomorphic to that zero set has at least
+`2^(2^⌊(m−279)/88⌋)` vertices. The homeomorphism can be arbitrary.
 
-The parameter `n` counts composition steps. The lower bound exceeds every
-singly exponential bound in the formal statement. The question of small
-homotopy models and the integral torsion bound remain open.
+[Quadratic equations and the optimal triangulation exponent](paper/quadratic.typ)
+gives the argument. The following lower bounds are verified in Lean in
+`SemialgebraicTriangulation.Lower.Quadratic`.
+
+| Theorem | Input | Vertex lower bound |
+|---|---|---|
+| [`linear_quadratic_inputs`](Triang/Quartic.lean) | `98n + 307` equations of degree at most two in `88n + 279` variables | `2^(2^n)` |
+| [`quartic_inputs`, `quartic_formula`](Triang/Quartic.lean) | One quartic equation in `m ≥ 279` variables, formula size exactly six | `2^(2^⌊(m−279)/88⌋)` |
+| [`contractible_inputs`](Triang/Hemisphere.lean) | A compact contractible set in `88n + 279` variables, one clause of weak quadratic inequalities, size at most `420n + 1324` | `2^(2^n)` |
+
+All three statements apply to every triangulation, including ones whose
+homeomorphism need not be semialgebraic. The homotopy model and torsion
+questions remain open.
 
 ## Build
 
@@ -16,11 +26,32 @@ homotopy models and the integral torsion bound remain open.
 * Mathlib pinned to `d13f23b723b8a846827a245b89c10fc7d3f11612` (the revision used by
   `openai/math`), see `lakefile.lean`.
 * `lake exe cache get && lake build`. The file imports only the parts of Mathlib it needs.
+* Run `lake env lean Problems/linearTriangulationLowerBound.lean` to check
+  the expanded statements and print the axiom dependencies.
 * Run `lake env lean Problems/not_singlyExpTriangulation.lean` and
   `lake env lean Problems/not_singlyExpEffectiveTriangulation.lean` to check the
   original negative targets and print their axiom dependencies.
 
-## How the lower bound works
+## How the linear bound works
+
+A common scale and six auxiliary coordinates recover all cubic tests
+from a linear list of [quadratic tests](Triang/Quadratic.lean).
+The algebraic base is a [product of circles](Triang/Torus.lean).
+[Shared sphere coordinates](Triang/SharedSpheres.lean) replace the
+disjoint marker blocks. Each test freezes at most four circle factors,
+so a gap of five between successive sphere dimensions suffices.
+[MarkerCharts](Triang/MarkerCharts.lean) proves the local dimension
+comparison, including at singular test points. [LinearMarkers](Triang/LinearMarkers.lean)
+recovers the forced set and [MarkerEquations](Triang/MarkerEquations.lean)
+identifies the space with the solution set of the polynomial system.
+Restricting the circles and spheres to hemispheres gives the contractible version.
+
+## Original construction in the draft
+
+`Lower.hard_inputs` proves the original cubic bound for `n ≥ 10` with
+`m + 1 ≤ n^25` and `φ.size ≤ n^25`. The intermediate theorem
+`Lower.Quadratic.hard_inputs` uses the same disjoint markers with
+`m + 1 ≤ 1025 n³`, `φ.size ≤ 6m + 2` and degree at most two.
 
 1. **Force iterates with cubic equations.** In the cube `[-1,1]^(3+2n)`,
    mark the zero and one loci of each coordinate and the equations

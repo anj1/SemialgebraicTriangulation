@@ -18,3 +18,7 @@ import Triang.SmoothReduction
 import Triang.CompactSmoothReduction
 import Triang.FermatReduction
 import Triang.LowerBound
+import Triang.Quadratic
+import Triang.Torus
+import Triang.SharedSpheres
+import Triang.Hemisphere
