@@ -33,6 +33,7 @@ from the library build.
 | `singlyExpBasicTorsion` | open | torsion for basic closed sets (one clause); implies the general bound given neighbourhood retracts |
 | `singlyExpSmoothTorsion` | open | torsion for compact smooth hypersurface pieces; implies the general bound given retracts and Sard |
 | `singlyExpCompactSmoothTorsion` | open | torsion for whole compact smooth hypersurfaces `{G = 0}`; equivalent to `singlyExpTorsion` given neighbourhood retracts |
+| `singlyExpFermatTorsion` | open | torsion for smooth hypersurfaces `{∑ xᵢ^m + Q = 0}`, `m` even, `deg Q < m`; equivalent to `singlyExpTorsion` given neighbourhood retracts |
 | `singlyExpTorsion` / `not_…` | open | necessary for singly exponential triangulations and homotopy models |
 | `doublyExpEffectiveTriangulation` | calibration | needs quantitative bounds for both faces and graph complexity |
 | `fixedDegreeTorsion` | calibration | the geometric replacement step of Basu–Karisani Thm 1 remains to be formalized |
@@ -161,6 +162,17 @@ torsion bound alone leaves the quasi-singly exponential case open.
     `H = {y² = P - δ}` is compact. `H` is smooth because `δ` is a regular
     value.
   - The doubled region is open and closed in `H`, so it is a retract of `H`.
+* `fermatTorsion_iff_torsion` in `Triang/FermatReduction.lean` adds a normal
+  form. Given `NeighborhoodRetracts`, it suffices to bound torsion for smooth
+  `{∑_{i≤N} xᵢ^m + Q = 0}` with `m` even and `deg Q < m`
+  (`SinglyExpFermatTorsion`). The doubling equation becomes
+  `y^m + ∑xᵢ^m − λF + δ = 0`, with `λ` large instead of `η` small, so no
+  rescaling is needed. The section uses the nonnegative `m`-th root.
+  - Every such zero set is compact (`fermat_bounded`), and its projective
+    closure is nonsingular at infinity.
+  - `height_critical_count`: the height `x_N` has at most `m^N` critical
+    points, by `PowerSystem.count`. Mixed exponents would give
+    `m(m−1)^(N−1)`.
 * `degreeZeroTorsion` holds in every dimension. The conditional theorem
   `fixedDegreeTorsion_of_vertices` isolates the remaining geometric input for
   `fixedDegreeTorsion`. For `k ≥ 2` and `i ≥ 1` it suffices to embed the

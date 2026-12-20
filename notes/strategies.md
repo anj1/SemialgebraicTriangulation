@@ -133,6 +133,139 @@ structure is moved into the cover hypothesis.
 
 ---
 
+### 1.4 Fermat normal form [Lean]
+
+`fermatTorsion_iff_torsion` (`Triang/FermatReduction.lean`): given
+`NeighborhoodRetracts`, `SinglyExpTorsion` is equivalent to the bound for
+smooth hypersurfaces
+
+    X = {G = 0} ⊆ ℝ^N,   G = ∑_{i=1}^N x_i^m + Q,   m even,  deg Q < m.
+
+The doubling equation is `y^m + ∑x_i^m − λF + δ = 0` with `λ` large; scaling
+`F` up instead of `η` down avoids any change of coordinates. Starting from
+`ψ` of size `sd` in `ℝ^k`, the union step gives `N = 3k+3`, and
+`m ≤ 6 + 4c₀` where `c₀ = (sd)^O(k)`.
+
+Facts about this class:
+
+* `X` is compact (`fermat_bounded`, in Lean). There are no real points at
+  infinity because `m` is even, so `X` is the full real locus of the
+  projective closure `X̄ ⊆ ℂP^N`. `X̄` is nonsingular at infinity, since
+  `∑x_i^m` is Fermat. [math]
+* `height_critical_count` (Lean): the height `x_N` has at most `m^N` critical
+  points on `{G = 0}`. The equations `x_j^m = −(x_j ∂_jQ)/m` and
+  `x_N^m = ∑_j (x_j ∂_jQ)/m − Q` form a power system. The key degree fact is
+  `deg(x_j ∂_jQ) ≤ deg Q` (`deg_X_mul_pderiv`). Mixed exponents would give
+  `m(m−1)^(N−1)`.
+* Choose `δ` also outside the finitely many *complex* critical values.
+  Then `X_ℂ` is smooth. Since `G` is tame (Broughton), `X_ℂ` is homotopy
+  equivalent to a bouquet of `(m−1)^N` spheres `S^(N−1)`. [math, classical]
+* **The class is exactly as hard as the general problem.** This follows from
+  the equivalence. Any proof for Fermat hypersurfaces must actually use the
+  extra structure; the normal form cannot simplify the problem away.
+
+**Cell count versus exponent.** Make the height Morse by a generic small
+change of `Q`; the real locus changes only by an isotopy. The Morse
+inequalities then hold over every field: `∑_i b_i(X;𝔽) ≤ m^N` for every
+`𝔽`. Through §1.1 this bounds the number of cyclic summands of each
+`Tor H_i(X;ℤ)` by `m^N`. Formalizing it would need Morse theory, which
+Mathlib lacks. [math]
+
+So on this class the whole conjecture is equivalent to:
+
+> **Exponent problem.** The exponent `e_i` of `Tor H_i(X;ℤ)` satisfies
+> `log₂ e_i ≤ m^(poly N)`.
+
+The target `singlyExp` allows `log|Tor| ≤ size^(poly N)`. Integer
+incidence numbers of *doubly exponential magnitude* are therefore acceptable.
+Only their bit size needs to be singly exponential (Hadamard, §1.2).
+
+### 1.5 Can Picard–Lefschetz theory control integral attaching data? [math, assessment]
+
+Short answer: not by itself. The complex side is well controlled but
+torsion-free. The bridge from complex to real data carries only mod-2
+information, and Smith theory explains why. Details:
+
+**What the complex picture gives.** Use the height `x_N` as a Lefschetz
+pencil. Its fibres `X_{ℂ,t}` are again of Fermat type, in `N−1` variables:
+substituting `x_N = t` keeps the leading form `∑_{i<N} x_i^m`. Each smooth
+fibre is a bouquet of `μ' = (m−1)^(N−1)` spheres `S^(N−2)`. There are
+`m(m−1)^(N−1)` complex critical points, each with a vanishing cycle
+`δ_p ∈ H_{N−2}(X_{ℂ,t};ℤ)`. Monodromy acts by `T_p(x) = x ± ⟨x,δ_p⟩δ_p`.
+For the leading form alone, the Pham basis and Sebastiani–Thom give a
+distinguished basis with Gram entries in `{0, ±1}`. The global monodromy at
+infinity is the Pham monodromy, of finite order `m`.
+
+**Gap 1: complex data does not determine real integral data.** Take a real
+critical point `p` of index `k` and a real regular value `t` beside it. A
+conjugation-invariant representative of `δ_p` meets `X_{ℝ,t}` in the real
+vanishing sphere `S_p^{k−1}`. Suppose `p` and `q` have index difference 1 and
+no critical value lies between them. The Morse incidence number is
+`⟨S_p, S_q⟩` in `X_{ℝ,t}`, which has dimension `N−2`.
+
+Intersection points of `δ_p` and `δ_q` are either real, giving `S_p ∩ S_q`,
+or come in conjugate pairs. Hence
+
+    ⟨δ_p, δ_q⟩_{X_{ℂ,t}} ≡ ±⟨S_p, S_q⟩_{X_{ℝ,t}}  (mod 2),
+
+and nothing stronger holds in general: conjugate pairs contribute `0` or
+`±2`. This is Smith theory in disguise. Fixed sets of involutions are
+controlled by the ambient space only in `𝔽₂`-homology. Odd torsion and torsion
+exponents of the fixed set are invisible to the conjugation action on
+`H_*(X_ℂ;ℤ)`. Smith theory for `ℤ/p` actions sees only `𝔽_p`-ranks, never
+exponents. So any successful argument must use geometric input beyond the
+equivariant homotopy type of `(X_ℂ, conj)`.
+
+**Gap 2: complex intersection numbers are not a priori small.** Suppose
+intermediate critical values lie between `p` and `q`. Comparing their
+vanishing cycles then requires detours into `ℂ`, which breaks conjugation
+invariance. Relating the resulting distinguished basis to the Pham basis
+takes a braid. The braid monodromy of the critical-value curve over a real
+segment has word length `m^O(N)`, by bounding the real crossings.
+
+Each Hurwitz move `δ_j ↦ δ_j ± ⟨δ_j,δ_i⟩δ_i` can roughly cube the
+coefficient sizes, so `log E` can triple. This gives only
+`log E ≤ 3^(m^O(N))`, a doubly exponential bit size, which is not enough.
+Cauchy–Schwarz would bound the entries for definite lattices, but the
+Milnor lattice of `∑x_i^m` is indefinite except in ADE cases. So the
+complex route would still need a structural bound on the Gram matrices,
+for instance through Stokes data. None is known to us.
+
+**Where the complex structure might still help.**
+
+1. *All-real morsifications.* Suppose all critical points and values of
+   the height are real. In that case A'Campo–Gusein-Zade compute the
+   Dynkin diagram from the real picture for plane curves, with entries in
+   `{0, ±1}`. A higher-dimensional analogue for Fermat-type hypersurfaces
+   would give bounded incidences in that case. Such morsifications do not
+   always exist. [open]
+2. *Transfer, which attacks the exponent directly.* Let `Y → X` be a
+   `d`-fold ramified covering in Dold's sense, with `H_*(Y;ℤ)`
+   torsion-free. Dold's transfer satisfies `π_* ∘ tr = d`, so `d` kills
+   `Tor H_*(X)`, and `log|Tor| ≤ m^N log d` by §1.4. One would need
+   `log d ≤ m^(poly N)` and a torsion-free `Y`. A finite quotient
+   `X = Y/Γ` is the simplest case, with `d = |Γ|`. We know no such
+   construction for real hypersurfaces. Unlike Smith theory, though, this
+   mechanism does see exponents. [open]
+3. *Semialgebraic representatives of attaching classes.* The incidence
+   between `p` and `q` is the homological intersection, in the level set,
+   of the descending class of `p` and the ascending class of `q`. Suppose
+   these classes had semialgebraic cycle representatives of complexity
+   `m^(poly N)`. Local intersection indices are local degrees, which are
+   bounded by preimage counts. Milnor–Thom-type bounds would then give
+   `|incidence| ≤ m^(poly N)`, which is far more than needed. Level sets are
+   again of Fermat type, which suggests an induction on `N`. Depth `N` with
+   `m^O(N)` loss per level stays singly exponential. The gradient flow is not
+   semialgebraic; the question is whether a homologous semialgebraic
+   substitute of controlled complexity exists. Polar varieties or
+   roadmap-style constructions are candidates. [open]
+
+**Recommendation.** Treat Picard–Lefschetz theory as a source of mod-2
+information and of cell counts, not of integral data. The most promising
+formulations of the bottleneck are the exponent problem (§1.4) together with
+item 3 above. Item 3 is a quantitative statement about cycle representatives
+on Fermat-type level sets, and it inducts on dimension.
+
 ## 2. Multinerve reduction [Lean]
 
 `Triang/ComponentCarrier.lean` and `Triang/ComponentTorsion.lean` prove:
