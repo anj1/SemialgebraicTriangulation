@@ -309,6 +309,28 @@ lemma deg_bp (R : ℝ) : (bp (n := n) R).totalDegree ≤ 2 := by
 lemma deg_addC (g : Poly n) (ε : ℝ) : (g + C ε).totalDegree ≤ g.totalDegree :=
   (totalDegree_add _ _).trans (max_le le_rfl (by rw [totalDegree_C]; exact Nat.zero_le _))
 
+lemma deg_F (c : List (ClosedAtom n)) (R ε : ℝ) :
+    (F c R ε).totalDegree ≤ 2 + 2 * (oneClause c).complexity := by
+  set c0 := (oneClause c).complexity
+  set d := (oneClause c).polys.sup totalDegree
+  have hsd : (oneClause c).polys.card * d ≤ c0 :=
+    Nat.mul_le_mul_left _ (le_max_right 1 _)
+  unfold F
+  refine (totalDegree_finsetProd _ _).trans ?_
+  have hsum : ∑ g ∈ gs' c R, (g + C ε).totalDegree ≤ 2 + ∑ g ∈ gs c, g.totalDegree := by
+    unfold gs'
+    by_cases hb : bp R ∈ gs c
+    · rw [Finset.insert_eq_of_mem hb]
+      exact (Finset.sum_le_sum fun g _ ↦ deg_addC g ε).trans (Nat.le_add_left _ _)
+    · rw [Finset.sum_insert hb]
+      exact Nat.add_le_add ((deg_addC _ ε).trans (deg_bp R))
+        (Finset.sum_le_sum fun g _ ↦ deg_addC g ε)
+  have hgs : ∑ g ∈ gs c, g.totalDegree ≤ (gs c).card * d := by
+    simpa using Finset.sum_le_sum fun g hg ↦ deg_gs (c := c) hg
+  have := Nat.mul_le_mul_right d (card_gs c)
+  have : 2 * (oneClause c).polys.card * d = 2 * ((oneClause c).polys.card * d) := by ring
+  omega
+
 theorem complexity_Z (c : List (ClosedAtom n)) (R ε δ : ℝ) :
     (smoothFormula (G c R ε δ) (hs c R ε)).complexity ≤
       (2 + 2 * (oneClause c).complexity) * (2 + 2 * (oneClause c).complexity) := by
@@ -322,22 +344,7 @@ theorem complexity_Z (c : List (ClosedAtom n)) (R ε δ : ℝ) :
     rcases Finset.mem_insert.mp hg with rfl|hg
     · have := deg_bp (n := n) R; omega
     · have := deg_gs hg; omega
-  have hF : (F c R ε).totalDegree ≤ 2 + 2 * c0 := by
-    unfold F
-    refine (totalDegree_finsetProd _ _).trans ?_
-    have hsum : ∑ g ∈ gs' c R, (g + C ε).totalDegree ≤ 2 + ∑ g ∈ gs c, g.totalDegree := by
-      unfold gs'
-      by_cases hb : bp R ∈ gs c
-      · rw [Finset.insert_eq_of_mem hb]
-        exact (Finset.sum_le_sum fun g _ ↦ deg_addC g ε).trans (Nat.le_add_left _ _)
-      · rw [Finset.sum_insert hb]
-        exact Nat.add_le_add ((deg_addC _ ε).trans (deg_bp R))
-          (Finset.sum_le_sum fun g _ ↦ deg_addC g ε)
-    have hgs : ∑ g ∈ gs c, g.totalDegree ≤ (gs c).card * d := by
-      simpa using Finset.sum_le_sum fun g hg ↦ deg_gs (c := c) hg
-    have := Nat.mul_le_mul_right d (card_gs c)
-    have : 2 * (oneClause c).polys.card * d = 2 * ((oneClause c).polys.card * d) := by ring
-    omega
+  have hF := deg_F c R ε
   have hpolys : (smoothFormula (G c R ε δ) (hs c R ε)).polys ⊆
       insert (G c R ε δ) ((gs' c R).image fun g ↦ up (g + C ε)) := by
     intro p hp

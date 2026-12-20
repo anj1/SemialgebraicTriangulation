@@ -6,13 +6,24 @@ We have not checked any of these results for novelty against the literature.
 
 ---
 
-## 1. Smooth hypersurface reduction [Lean, conditional on two classical facts]
+## 1. Smooth hypersurface reduction [Lean, conditional on neighbourhood retracts]
 
-**Formalized.** `smoothTorsion_implies_torsion`: `NeighborhoodRetracts →
-FiniteCriticalValues → SinglyExpSmoothTorsion → SinglyExpTorsion`. Both
-hypotheses are qualitative and classically true. See §1.3 for unions
-(`basicTorsion_implies_torsion`) and `Triang/SmoothReduction.lean` for the
-doubling. The paper argument below is kept for reference.
+**Formalized.** `compactSmoothTorsion_iff_torsion`: given
+`NeighborhoodRetracts`, `SinglyExpTorsion ↔ SinglyExpCompactSmoothTorsion`.
+The latter is torsion for whole compact smooth hypersurfaces `{G = 0}`. The
+only hypothesis is qualitative and classically true. See
+`Triang/CompactSmoothReduction.lean`.
+
+The perturbation `P = F_ε − η∑xᵢ^m`, with `m > deg F_ε` even, does three
+jobs. It makes the critical points of `P` a power system, so there are at
+most `(m−1)^k` of them (`PowerSystem.count`). That removes semialgebraic
+Sard. It also makes `{P ≥ 0}` bounded, so all of `{y² = P − δ}` is compact.
+Finally, the doubled piece is clopen in that hypersurface, which gives a
+retraction. The earlier version
+`smoothTorsion_implies_torsion` (`Triang/SmoothReduction.lean`) assumes
+`FiniteCriticalValues` and targets clopen pieces. See §1.3 for unions
+(`basicTorsion_implies_torsion`). The paper argument below is kept for
+reference.
 
 Let `S = {p_1 ≥ 0, …, p_s ≥ 0} ⊆ ℝ^k` be bounded, `deg p_i ≤ d`, and add
 `p_0 = R² − |x|²`, which is redundant for `R` large. For `ε > 0` put

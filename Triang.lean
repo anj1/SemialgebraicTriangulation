@@ -15,3 +15,4 @@ import Triang.ComponentTorsion
 import Triang.AcyclicComponentTorsion
 import Triang.UnionTorsion
 import Triang.SmoothReduction
+import Triang.CompactSmoothReduction

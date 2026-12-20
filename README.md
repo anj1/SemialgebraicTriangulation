@@ -32,6 +32,7 @@ from the library build.
 | `singlyExpAcyclicComponentCover` | open | each component of each intersection integrally acyclic; weakest cover target |
 | `singlyExpBasicTorsion` | open | torsion for basic closed sets (one clause); implies the general bound given neighbourhood retracts |
 | `singlyExpSmoothTorsion` | open | torsion for compact smooth hypersurface pieces; implies the general bound given retracts and Sard |
+| `singlyExpCompactSmoothTorsion` | open | torsion for whole compact smooth hypersurfaces `{G = 0}`; equivalent to `singlyExpTorsion` given neighbourhood retracts |
 | `singlyExpTorsion` / `not_…` | open | necessary for singly exponential triangulations and homotopy models |
 | `doublyExpEffectiveTriangulation` | calibration | needs quantitative bounds for both faces and graph complexity |
 | `fixedDegreeTorsion` | calibration | the geometric replacement step of Basu–Karisani Thm 1 remains to be formalized |
@@ -146,6 +147,20 @@ torsion bound alone leaves the quasi-singly exponential case open.
     and every `g+ε > 0`, so `Z` is open and closed in `G = 0`. The section
     `x ↦ (x, √(F x - δ))` and projection give the retraction.
     The manifold with boundary is never built.
+* `compactSmoothTorsion_iff_torsion` in `Triang/CompactSmoothReduction.lean`
+  removes the Sard hypothesis. Given only `NeighborhoodRetracts`,
+  `SinglyExpTorsion` is equivalent to its special case for whole compact
+  smooth hypersurfaces `{G = 0}` with `∇G ≠ 0` on the zero set
+  (`SinglyExpCompactSmoothTorsion`). The forward direction again has
+  `C ↦ 6C+11`. The doubling uses `P = ∏(g+ε) - η∑xᵢ^m` with `m > deg F`
+  even.
+  - A critical point of `P` satisfies `xᵢ^(m-1) = (ηm)⁻¹∂ᵢF`.
+    `PowerSystem.count` gives at most `(m-1)^n` critical points, so only
+    finitely many critical values (`Perturb.finite_criticalValues`).
+  - `{P ≥ 0}` is bounded (`Perturb.bounded_dominated`), so all of
+    `H = {y² = P - δ}` is compact. `H` is smooth because `δ` is a regular
+    value.
+  - The doubled region is open and closed in `H`, so it is a retract of `H`.
 * `degreeZeroTorsion` holds in every dimension. The conditional theorem
   `fixedDegreeTorsion_of_vertices` isolates the remaining geometric input for
   `fixedDegreeTorsion`. For `k ≥ 2` and `i ≥ 1` it suffices to embed the
