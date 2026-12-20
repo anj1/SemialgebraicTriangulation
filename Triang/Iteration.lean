@@ -73,10 +73,10 @@ lemma tests_degree (p : Poly k) (hp : p ∈ tests k) : p.totalDegree ≤ 3 := by
   · exact Nat.add_le_add (show (X c : Poly k).totalDegree ≤ 1 by simp) (hpow b)
 
 /-- Preservation in just one direction suffices for the iterated graphs. -/
-structure Preserves (g : RSpace k → RSpace k) : Prop where
+structure Preserves (g : RSpace k → RSpace k) (ps : Finset (Poly k) := tests k) : Prop where
   cont : ContinuousOn g (cube k)
   maps : MapsTo g (cube k) (cube k)
-  test : ∀ x ∈ cube k, ∀ p ∈ tests k, eval x p = 0 ↔ eval (g x) p = 0
+  test : ∀ x ∈ cube k, ∀ p ∈ ps, eval x p = 0 ↔ eval (g x) p = 0
 
 variable {g : RSpace k → RSpace k}
 

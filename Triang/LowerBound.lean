@@ -8,27 +8,36 @@ noncomputable section
 open Classical Set MvPolynomial Filter
 namespace SemialgebraicTriangulation.Lower
 
-def labels (k : ℕ) : Fin ((tests k).card + 2) → Poly k :=
-  Fin.cons 0 (Fin.cons 0 (fun i ↦ ((tests k).equivFin.symm i).val))
+def labelsFor (k : ℕ) (ps : Finset (Poly k)) : Fin (ps.card + 2) → Poly k :=
+  Fin.cons 0 (Fin.cons 0 (fun i ↦ (ps.equivFin.symm i).val))
 
-theorem complete (k : ℕ) : (layout (labels k)).Complete := by
+theorem completeFor (k : ℕ) (ps : Finset (Poly k)) :
+    (layout (labelsFor k ps)).Complete ps := by
   constructor
   · exact ⟨0,Fin.succ 0,(Fin.succ_ne_zero _).symm,rfl,rfl⟩
   intro p hp
-  let i := (tests k).equivFin ⟨p,hp⟩
+  let i := ps.equivFin ⟨p,hp⟩
   refine ⟨i.succ.succ,?_⟩
-  change labels k i.succ.succ = _
-  simp only [labels,Fin.cons_succ,i,Equiv.symm_apply_apply]
+  change labelsFor k ps i.succ.succ = _
+  simp only [labelsFor,Fin.cons_succ,i,Equiv.symm_apply_apply]
 
-lemma labels_degree (k) (i) : (labels k i).totalDegree ≤ 3 := by
+lemma labels_degree_of {k d : ℕ} {ps : Finset (Poly k)}
+    (hd : ∀ p ∈ ps, p.totalDegree ≤ d) (i) : (labelsFor k ps i).totalDegree ≤ d := by
   cases i using Fin.cases with
-  | zero => simp [labels]
+  | zero => simp [labelsFor]
   | succ i =>
     cases i using Fin.cases with
-    | zero => simp [labels]
+    | zero => simp [labelsFor]
     | succ i =>
-      simp only [labels,Fin.cons_succ]
-      exact tests_degree _ ((tests k).equivFin.symm i).property
+      simp only [labelsFor,Fin.cons_succ]
+      exact hd _ (ps.equivFin.symm i).property
+
+def labels (k : ℕ) := labelsFor k (tests k)
+
+theorem complete (k : ℕ) : (layout (labels k)).Complete := completeFor k (tests k)
+
+lemma labels_degree (k) (i) : (labels k i).totalDegree ≤ 3 :=
+  labels_degree_of tests_degree i
 
 lemma estimates {n k l : ℕ} (hn : 10 ≤ n) (hk : k = 3+2*n)
     (hl : l = (tests k).card + 2) :

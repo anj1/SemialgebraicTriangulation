@@ -60,14 +60,19 @@ lemma inv_card : L.inventory.card ≤ (k+t)+(k+t)+l := by
     ((Finset.card_union_le _ _).trans (Nat.add_le_add (Finset.card_image_le.trans ?_)
       (Finset.card_image_le.trans ?_))) (Finset.card_image_le.trans ?_)) <;> simp
 
-lemma inv_deg (hd : ∀ i, (L.P i).totalDegree ≤ 3)
-    (p) (hp : p ∈ L.inventory) : p.totalDegree ≤ 3 := by
+lemma inv_deg_of_degree {d : ℕ} (hd2 : 2 ≤ d) (hd : ∀ i, (L.P i).totalDegree ≤ d)
+    (p) (hp : p ∈ L.inventory) : p.totalDegree ≤ d := by
   rcases Finset.mem_union.mp hp with h|h
   · rcases Finset.mem_union.mp h with h|h <;> obtain ⟨i,_,rfl⟩ := Finset.mem_image.mp h
-    · exact (totalDegree_sub _ _).trans (max_le (by simp) ((totalDegree_pow _ _).trans (by simp)))
-    · simp
+    · exact le_trans ((totalDegree_sub _ _).trans (max_le (by simp)
+        ((totalDegree_pow _ _).trans (by simp)))) hd2
+    · simp; omega
   obtain ⟨i,_,rfl⟩ := Finset.mem_image.mp h
   exact (totalDegree_rename_le _ _).trans (hd i)
+
+lemma inv_deg (hd : ∀ i, (L.P i).totalDegree ≤ 3)
+    (p) (hp : p ∈ L.inventory) : p.totalDegree ≤ 3 :=
+  L.inv_deg_of_degree (by decide) hd p hp
 
 abbrev Over (L : Layout k t l) :=
   DNF ClosedAtom.Holds (fun a : ClosedAtom (k+t) ↦ a.poly ∈ L.inventory)
@@ -93,9 +98,9 @@ lemma piece_dnf (i) : L.Over (fun x ↦ x ∈ L.piece i) := by
 
 /-- The same box and coordinate equations are shared by all the clauses.
 Only one additional polynomial per marker is needed. -/
-theorem description (hd : ∀ i, (L.P i).totalDegree ≤ 3) :
+theorem description_of_degree {d : ℕ} (hd2 : 2 ≤ d) (hd : ∀ i, (L.P i).totalDegree ≤ d) :
     ∃ φ : ClosedFormula (k+t), φ.realization = L.space ∧
-      φ.size ≤ ((k+t)+(k+t)+l)*3+2 ∧ (∀ p ∈ φ.polys, p.totalDegree ≤ 3) := by
+      φ.size ≤ ((k+t)+(k+t)+l)*d+2 ∧ (∀ p ∈ φ.polys, p.totalDegree ≤ d) := by
   have h : L.Over (fun x ↦ x ∈ L.space) :=
     (DNF.any (l := Finset.univ.toList) (F := fun i x ↦ x ∈ L.piece i)
       (fun i _ ↦ L.piece_dnf i)).congr fun x ↦ by simp [space]
@@ -108,8 +113,13 @@ theorem description (hd : ∀ i, (L.P i).totalDegree ≤ 3) :
     exact hc s hs a ha
   exact ⟨φ,Set.ext he,Nat.add_le_add_right (Nat.mul_le_mul
     ((Finset.card_le_card hsub).trans L.inv_card)
-    (max_le (by decide) (Finset.sup_le_iff.mpr fun p hp ↦ L.inv_deg hd p (hsub hp)))) 2,
-    fun p hp ↦ L.inv_deg hd p (hsub hp)⟩
+    (max_le (by omega) (Finset.sup_le_iff.mpr fun p hp ↦ L.inv_deg_of_degree hd2 hd p (hsub hp)))) 2,
+    fun p hp ↦ L.inv_deg_of_degree hd2 hd p (hsub hp)⟩
+
+theorem description (hd : ∀ i, (L.P i).totalDegree ≤ 3) :
+    ∃ φ : ClosedFormula (k+t), φ.realization = L.space ∧
+      φ.size ≤ ((k+t)+(k+t)+l)*3+2 ∧ (∀ p ∈ φ.polys, p.totalDegree ≤ 3) :=
+  L.description_of_degree (by decide) hd
 
 lemma bounded : Bornology.IsBounded L.space := by
   refine (Metric.isBounded_closedBall (x := (0 : RSpace (k+t))) (r := 1)).subset ?_
@@ -118,16 +128,16 @@ lemma bounded : Bornology.IsBounded L.space := by
   rw [mem_closedBall_zero_iff,pi_norm_le_iff_of_nonneg (by norm_num : (0:ℝ) ≤ 1)]
   exact hi.1
 
-structure Complete : Prop where
+structure Complete (ps : Finset (Poly k) := tests k) : Prop where
   dummy : ∃ i j, i ≠ j ∧ L.P i = 0 ∧ L.P j = 0
-  all : ∀ p ∈ tests k, ∃ i, L.P i = p
+  all : ∀ p ∈ ps, ∃ i, L.P i = p
 
-lemma embed (h : L.Complete) {x} (hx : x ∈ cube k) : pad t x ∈ L.space := by
+lemma embed {ps} (h : L.Complete ps) {x} (hx : x ∈ cube k) : pad t x ∈ L.space := by
   obtain ⟨i,_,_,hi,_⟩ := h.dummy
   exact mem_iUnion.mpr ⟨i,(L.pad_mem i hx).mpr (by rw [hi,map_zero])⟩
 
-lemma restrict_base (h : L.Complete) (e : L.space ≃ₜ L.space) :
-    ∃ g : RSpace k → RSpace k, Preserves g ∧
+lemma restrict_base {ps} (h : L.Complete ps) (e : L.space ≃ₜ L.space) :
+    ∃ g : RSpace k → RSpace k, Preserves g ps ∧
       ∀ x (hx : x ∈ cube k), pad t (g x) = (e ⟨pad t x,L.embed h hx⟩).val := by
   let u (x : cube k) : L.space := ⟨pad t x.val,L.embed h x.property⟩
   let r (x : cube k) := e (u x)
@@ -154,26 +164,45 @@ lemma restrict_base (h : L.Complete) (e : L.space ≃ₜ L.space) :
   rw [← L.pad_mem i hx,← L.pad_mem i (maps x hx),lift x hx]
   exact L.preserved e i (u ⟨x,hx⟩)
 
-/-- No compatibility or definability condition on the homeomorphism is needed. -/
-theorem lower (h : L.Complete) (n : ℕ) (hk : 3+2*n ≤ k)
+/-- A finite set of base points invariant under the induced homeomorphisms
+gives a vertex lower bound. Both directions of the homeomorphism are available. -/
+theorem lower_of_forced {ps} (h : L.Complete ps)
+    (S : Finset (RSpace k)) (hb : ∀ x ∈ S, x ∈ cube k)
+    (hg : ∀ g r : RSpace k → RSpace k, Preserves g ps → Preserves r ps →
+      (∀ x ∈ cube k, r (g x) = x) → ∀ x ∈ S, g x ∈ S)
     (N : ℕ) (K : Geometry.SimplicialComplex ℝ (RSpace N))
     (hf : K.faces.Finite) (homeo : K.space ≃ₜ L.space) :
-    2^(2^n) ≤ K.vertices.ncard := by
-  obtain ⟨S,hs,hb,hg⟩ := forced n k hk
+    S.card ≤ K.vertices.ncard := by
   let a (x : S) : L.space := ⟨pad t x.val,L.embed h (hb x.val x.property)⟩
   have ia : Function.Injective a := by
     intro x y he
     apply Subtype.ext
     have hh : pad t x.val = pad t y.val := congrArg Subtype.val he
     simpa only [pad_base] using congrArg (base k t) hh
-  have card : (range a).ncard = 2^(2^n) := by
+  have card : (range a).ncard = S.card := by
     rw [← Nat.card_coe_set_eq,Nat.card_congr (Equiv.ofInjective a ia).symm,Nat.card_eq_fintype_card,
-      Fintype.card_coe,hs]
+      Fintype.card_coe]
   rw [← card]
   refine invariant_bound hf homeo _ (finite_range a) ?_
   rintro e _ ⟨x,rfl⟩
   obtain ⟨g,hp,he⟩ := L.restrict_base h e
-  exact ⟨⟨g x.val,hg g hp _ x.property⟩,Subtype.ext (he _ (hb _ x.property))⟩
+  obtain ⟨r,hr,hr'⟩ := L.restrict_base h e.symm
+  have inv (y) (hy : y ∈ cube k) : r (g y) = y := by
+    have eq : (⟨pad t (g y),L.embed h (hp.maps hy)⟩ : L.space) =
+        e ⟨pad t y,L.embed h hy⟩ := Subtype.ext (he y hy)
+    have eq' := hr' (g y) (hp.maps hy)
+    rw [eq,e.symm_apply_apply] at eq'
+    simpa only [pad_base] using congrArg (base k t) eq'
+  exact ⟨⟨g x.val,hg g r hp hr inv _ x.property⟩,Subtype.ext (he _ (hb _ x.property))⟩
+
+/-- No compatibility or definability condition on the homeomorphism is needed. -/
+theorem lower (h : L.Complete) (n : ℕ) (hk : 3+2*n ≤ k)
+    (N : ℕ) (K : Geometry.SimplicialComplex ℝ (RSpace N))
+    (hf : K.faces.Finite) (homeo : K.space ≃ₜ L.space) :
+    2^(2^n) ≤ K.vertices.ncard := by
+  obtain ⟨S,hs,hb,hg⟩ := forced n k hk
+  rw [← hs]
+  exact L.lower_of_forced h S hb (fun g _ hp _ _ ↦ hg g hp) N K hf homeo
 
 end Layout
 
