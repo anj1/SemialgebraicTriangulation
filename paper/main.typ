@@ -12,6 +12,14 @@
 #show heading: set block(above: 1.4em, below: 0.9em)
 #show raw: set text(font: "DejaVu Sans Mono", size: 8.5pt)
 #show link: set text(fill: rgb("#1f3f8f"))
+// The numeric bibliography style drops citation locators; put them back
+// inside the brackets, e.g. "[16, Thm. 3]".
+#show cite: it => {
+  if it.supplement == none { return it }
+  let supp = it.supplement
+  show regex("\]$"): _ => [, #supp\]]
+  cite(it.key)
+}
 
 // ---------- theorem environments ----------
 #let thm-env(supplement, italic: true) = (name: none, body) => figure(
@@ -55,7 +63,6 @@
   #v(0.6em)
   #text(size: 12pt)[Alireza Nejati]
   #v(0.2em)
-  // TODO: affiliation and contact address.
   #text(size: 10pt, style: "italic")[Independent Researcher]
   #v(0.4em)
   #text(size: 10pt)[20 December 2026]
@@ -93,6 +100,12 @@
   bounds for the quartic, quadratic and contractible examples and the
   refutations of the singly exponential triangulation conjectures are
   formally verified in Lean 4 with Mathlib.
+
+  #v(0.4em)
+  *Keywords.* Semialgebraic sets, triangulation, complexity lower bounds,
+  Whitney stratifications, formal verification.
+
+  *MSC 2020.* 14P10, 57Q15, 14Q20, 68W30, 68V15.
 ]
 
 #v(0.8em)
@@ -106,7 +119,7 @@ semialgebraic homeomorphism, to the underlying space of a finite simplicial
 complex @Loj64 @Hir75 @BCR98. Effective versions of this theorem go through
 cylindrical algebraic decomposition @Col75. If $S$ is described by $s$
 polynomials of degree at most $d$, the resulting triangulation has
-$(s d)^(2^(O(m)))$ simplices @BPR06[Ch.~5] @BK23[§1.1]. In asymptotic bounds
+$(s d)^(2^(O(m)))$ simplices @BPR06[Ch.~5], @BK23[§1.1]. In asymptotic bounds
 we take $s >= 1$ and $d >= 2$ as upper bounds, increasing them if necessary.
 
 Other problems admit much smaller, _singly exponential_ bounds of
@@ -125,7 +138,7 @@ not known (see also @Bas14).
 
 Doubly exponential lower bounds are known for real quantifier elimination
 @DH88 @Wei88 and for the number of cells required by cylindrical algebraic
-decomposition @DH88[Thm.~2] @BD07. The latter bounds concern decompositions subject to
+decomposition @DH88[Thm.~2], @BD07. The latter bounds concern decompositions subject to
 cylindricity constraints. Neither result gives a lower bound for arbitrary
 triangulations of a set given by a quantifier-free formula.
 
@@ -1047,7 +1060,7 @@ $hat(sigma)_+ := hat(sigma)_((1, dots, 1))$, which is homeomorphic to $Q_q$.
 == The singly exponential triangulation conjectures
 
 @cor-sexp refutes both the existence form and the effective form of the
-singly exponential triangulation conjecture. The effective form also bounds
+singly exponential triangulation conjecture (stated formally in @sec-lean). The effective form also bounds
 the complexity of the homeomorphism's graph, so it implies the existence
 form. In particular, no algorithm can explicitly list the simplices of a
 triangulation of every compact semialgebraic set in time $(s d)^(m^(O(1)))$.
@@ -1057,7 +1070,7 @@ $2^(2^(Omega(m)))$ simplices, even for the zero set of a single quartic.
 == Optimal exponent and minimal degree
 
 The lower bound of @cor-exponent follows from @thm-main, since
-$floor((m-279)\/88) >= m\/88 - 367\/88 > m\/88 - 5$. The upper bound is the
+$floor((m-279)\/88) >= (m - 366)\/88 > m\/88 - 5$. The upper bound is the
 cylindrical decomposition bound $(s d)^(2^(O(m)))$ @BPR06[Ch.~5] with
 $s = 1$. It remains to treat small degrees.
 
@@ -1144,7 +1157,7 @@ locally finite partition of $S$ into connected smooth submanifolds
 
 #proof[
   Let $Y$ be the stratum containing $p$ and $j = dim Y >= 1$. By the
-  Thom--Mather local structure theorem @Mat12 @GM88[Part I, §1.4], $p$ has an
+  Thom--Mather local structure theorem @Mat12, @GM88[Part I, §1.4], $p$ has an
   open neighbourhood $U$ in $S$ with a homeomorphism
   $theta : U -> B times "cone"^circle.small (L)$. Here $B$ is the open unit
   ball of $RR^j$ and $L$ is a compact space. For $L != emptyset$ the open
@@ -1216,12 +1229,6 @@ a doubly exponential number of filtration levels.
 
 == What the construction does not do
 
-The set of @thm-contr is contractible, so the lower bound does not
-require large Betti numbers or torsion. In particular, it is
-consistent with our results that every compact semialgebraic set is
-homotopy equivalent to a simplicial complex with $(s d)^(m^(O(1)))$
-simplices. Such a bound would imply the torsion bound in @sec-open.
-
 The inequalities in @thm-contr are essential for contractibility. A compact
 contractible real algebraic set is a point. Indeed, suppose it has a
 triangulation of dimension $d > 0$. By Sullivan's theorem @Sul71, each
@@ -1243,8 +1250,8 @@ $Z(g)$ with $m >= 2$ and $nabla g != 0$ on $Z(g)$.
 = Formal verification <sec-lean>
 
 The formalization is written in Lean 4 (toolchain `v4.34.1`) against a
-pinned revision of Mathlib. The Lean source is available publicly at https://github.com/anj1/SemialgebraicTriangulation\.
- The definitions are fixed in
+pinned revision of Mathlib. The source is available at
+#link("https://github.com/anj1/SemialgebraicTriangulation"). The definitions are fixed in
 `Triang/Statements.lean`. In the formal conjectures a triangulation is a
 finite geometric simplicial complex in some $RR^N$ (Mathlib's
 `Geometry.SimplicialComplex`) together with a semialgebraic homeomorphism
@@ -1312,13 +1319,11 @@ The formal proof of exact degree four avoids the leading-form argument
 by adding the square of one quadratic equation a second time if necessary.
 
 The two negative theorems were proved first, from an earlier construction
-that remains in the library as `Lower.hard_inputs`. It uses the cubic tests
-of @sec-forcing directly, together with a separate block of cube
-coordinates for each marker. This gives sets in dimension $O(n^9)$,
-defined by $O(m)$ polynomials of degree at most $3$. The intermediate theorem
-`Lower.Quadratic.hard_inputs` combines those markers with the quadratic marks
-of @sec-quadratic, giving dimension $O(n^3)$ and degree $2$. Both are
-superseded by @thm-main, from which @cor-sexp follows directly.
+`Lower.hard_inputs` (files `Markers`, `MarkedFormula` and `LowerBound`). It
+uses the cubic tests of @sec-forcing directly, with a separate block of cube
+coordinates for each marker, and gives sets in dimension $O(n^9)$ defined
+by polynomials of degree at most $3$. This suffices for the refutations. In
+the paper, @cor-sexp follows directly from @thm-main.
 
 The command `#print axioms` reports only `propext`, `Classical.choice` and
 `Quot.sound` for all theorems above. No `sorry`, additional axioms,
