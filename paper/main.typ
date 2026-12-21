@@ -3,6 +3,7 @@
 
 #set document(
   title: "Triangulating quartic zero sets requires doubly exponentially many simplices",
+  author: "Alireza Nejati",
 )
 #set page(paper: "a4", margin: (x: 2.6cm, y: 2.8cm), numbering: "1")
 #set text(font: "New Computer Modern", size: 11pt, lang: "en")
@@ -55,9 +56,9 @@
   #text(size: 12pt)[Alireza Nejati]
   #v(0.2em)
   // TODO: affiliation and contact address.
-  #text(size: 10pt, style: "italic")[Affiliation to be added]
+  #text(size: 10pt, style: "italic")[Independent Researcher]
   #v(0.4em)
-  #text(size: 10pt)[Draft of 20 December 2026]
+  #text(size: 10pt)[20 December 2026]
 ]
 
 #v(1em)
@@ -113,12 +114,14 @@ the form $(s d)^(m^(O(1)))$. These include the sum of the Betti numbers
 @OP49 @Mil64 @Tho65 @Bas99 @GV05, the number of connected components, the
 complexity of roadmap algorithms @BPR06, and the number of homotopy types of
 fibres of a coordinate projection restricted to $S$ @BV07.
-Basu and Karisani @BK23 construct simplicial complexes
-of singly exponential size that are homologically equivalent to $S$ up to any
-fixed degree. They describe a singly exponential triangulation algorithm as a
-"holy grail" of algorithmic real algebraic geometry. They also note that even
-the _existence_ of triangulations of singly exponential size was not known
-(see also @Bas14).
+Basu and Karisani @BK23 construct, for each fixed $ell$, simplicial complexes
+of size $(s d)^(m^(O(ell)))$ that are _$ell$-equivalent_ to a closed set $S$:
+over $RR$, they are connected to $S$ by a zigzag of maps inducing isomorphisms
+on homotopy groups $pi_i$ for $i <= ell$ (over general real closed fields, on
+homology groups). They describe a singly exponential triangulation algorithm as a
+"holy grail" of algorithmic real algebraic geometry @BK23[§1.1.1]. They also
+note that even the _existence_ of triangulations of singly exponential size was
+not known (see also @Bas14).
 
 Doubly exponential lower bounds are known for real quantifier elimination
 @DH88 @Wei88 and for the number of cells required by cylindrical algebraic
@@ -1162,7 +1165,8 @@ $Z(g)$ with $m >= 2$ and $nabla g != 0$ on $Z(g)$.
 = Formal verification <sec-lean>
 
 The formalization is written in Lean 4 (toolchain `v4.34.1`) against a
-pinned revision of Mathlib. The definitions are fixed in
+pinned revision of Mathlib. The Lean source is available publicly at https://github.com/anj1/SemialgebraicTriangulation\.
+ The definitions are fixed in
 `Triang/Statements.lean`. In the formal conjectures a triangulation is a
 finite geometric simplicial complex in some $RR^N$ (Mathlib's
 `Geometry.SimplicialComplex`) together with a semialgebraic homeomorphism
