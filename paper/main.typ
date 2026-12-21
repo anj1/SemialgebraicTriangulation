@@ -125,9 +125,21 @@ not known (see also @Bas14).
 
 Doubly exponential lower bounds are known for real quantifier elimination
 @DH88 @Wei88 and for the number of cells required by cylindrical algebraic
-decomposition @BD07. The latter bounds concern decompositions subject to
+decomposition @DH88[Thm.~2] @BD07. The latter bounds concern decompositions subject to
 cylindricity constraints. Neither result gives a lower bound for arbitrary
 triangulations of a set given by a quantifier-free formula.
+
+The closest predecessor for triangulation size is the work of Kerber and
+Sagraloff @KS11. They ask how many simplices a simplicial complex in $RR^m$
+needs in order to be ambient isotopic to a real algebraic hypersurface of
+degree $d$. Their lower bounds come from points that every such complex must
+use as vertices. Their general lower bound @KS11[Prop.~2] is $Omega(d^m)$
+vertices for fixed $m$, coming from the multiple intersection points of $d$
+hyperplanes in general position. They point out that the gap to the doubly
+exponential cylindrical upper bounds widens with the dimension, since their
+lower bounds grow singly exponentially in $m$ @KS11[§1]. Our lower bound
+fixes the degree at four, grows doubly exponentially in $m$ and holds for
+arbitrary homeomorphisms instead of ambient isotopies.
 
 == Results
 
@@ -241,7 +253,10 @@ strata (@prop-whitney). We use this connectedness convention throughout.
 
 The set of @thm-contr is contractible. A single point is therefore a
 homotopy model of it, and all of its reduced homology groups vanish. Our lower
-bound thus separates triangulations from homotopy models. Whether every
+bound thus separates triangulations from homotopy models. In particular, a
+point is $ell$-equivalent to this set for every $ell$. So no bound on the size
+of $ell$-equivalent complexes, as in Basu and Karisani @BK23, can by
+itself give a bound on triangulation size. Whether every
 compact semialgebraic set is _homotopy equivalent_ to a simplicial complex of
 singly exponential size remains open. So does the weaker question of whether
 the logarithm of the order of the torsion subgroup in each integral homology
@@ -283,6 +298,30 @@ quantifier elimination. A formula
 $R_(j+1)(u, w) <-> exists v thin R_j (u, v) and R_j (v, w)$ uses $R_j$
 twice. A universal quantifier lets one write a single copy. Here the shared
 copy comes from invariance under _all_ admissible maps.
+
+The doubly exponential finite set itself is not new. Davenport and Heintz
+@DH88[§2] start from the complex equation $x_1^4 = x_2$, written in real and
+imaginary parts, and compose it with itself in this way. For $|z| = 1$ we
+have $"Re"(z^2) = 2 "Re"(z)^2 - 1$, so $"Re"(z^(2^N)) = f^([N])("Re" z)$.
+Taking real parts thus turns their iterated powering into iteration of $f$.
+Their formula with $6k$ quantifiers defines the $2^(2^(k+1))$ complex roots
+of unity of that order, as isolated points of $RR^2$ @DH88[Prop.~2].
+Hence every cylindrical algebraic decomposition of $RR^(6k+2)$ adapted to
+their $8k + 2$ polynomials of degree at most four has at least
+$2^(2^(k+1))$ zero-dimensional cells @DH88[Thm.~2]. Brown and Davenport
+@BD07[§3] give a linear real version based on iterating the tent map
+$Lambda(t) = 1 - |2t - 1|$. Their formula defines exactly the $2^(2^n)$ points
+$(2j - 1) \/ 2^(2^n + 1)$, $1 <= j <= 2^(2^n)$ @BD07[Thm.~3]. The
+homeomorphism $t |-> cos(pi t)$ from $[0,1]$ onto $[-1,1]$ conjugates $Lambda$
+to $f$ and maps these points onto the first coordinates of our forced set
+(@rem-chebyshev). In both works the points are defined by a quantified
+formula, and the lower bounds concern quantifier elimination or
+cylindrical decomposition. What is new here is that the set is forced by
+topological invariance of a set defined without quantifiers, and that it
+survives arbitrary homeomorphisms. The vanishing
+coordinate pairs of @sec-forcing make one copy of a relation serve twice.
+Sections @sec-quadratic[]--@sec-markers[] make this invariance intrinsic
+within the stated degree and dimension bounds.
 
 _Step 3: quadratic tests with a common scale._ There are $k^4$ index
 quadruples for the tests $G_(a b c d)$. We replace these tests by $O(k)$
@@ -444,7 +483,15 @@ Let $f(x) = 2x^2 - 1$.
 #remark[
   Since $f$ is the Chebyshev polynomial $T_2$ and $T_a compose T_b = T_(a b)$,
   we have $f^([N]) = T_(2^N)$. Its roots are $cos((2j-1) pi \/ 2^(N+1))$ for
-  $1 <= j <= 2^N$.
+  $1 <= j <= 2^N$. Equivalently, let $Lambda(t) = 1 - |2t - 1|$ be the tent map on
+  $[0,1]$ and $h(t) = cos(pi t)$, a homeomorphism $[0,1] -> [-1,1]$. Then
+  $h(Lambda(t)) = 2 h(t)^2 - 1 = f(h(t))$, hence $h compose Lambda^([N]) = f^([N]) compose h$.
+  Since $h(1\/2) = 0$, $h$ maps the solutions of $Lambda^([N])(t) = 1\/2$, namely
+  the points $(2j-1) \/ 2^(N+1)$, onto the roots of $f^([N])$. For
+  $N = 2^n$ these are the $2^(2^n)$ points that Brown and Davenport define by a
+  quantified formula of length linear in $n$ @BD07[Thm.~3]. Similarly,
+  $"Re"(z^(2^N)) = f^([N])("Re" z)$ for $|z| = 1$ relates $f$ to the
+  iterated powering of Davenport and Heintz @DH88.
 ] <rem-chebyshev>
 
 Fix $k >= 1$ and index coordinates of $RR^k$ by ${0, dots, k-1}$. For
@@ -1127,14 +1174,45 @@ therefore also gives the orbit conclusion for locally cone-like
 stratifications @Sie72. Connectedness ensures that each zero-dimensional
 stratum consists of a single point.
 
-Together with our theorems, this proves @cor-whitney-intro. Rannou
-@Ran98 gives an upper bound for computing semialgebraic Whitney
-stratifications that is doubly exponential in the depth of the filtration.
+Together with our theorems, this proves @cor-whitney-intro. Mostowski and
+Rannou @MR91 compute the canonical Whitney stratification of a complex
+algebraic set $X subset CC^n$ defined by equations whose degrees sum to $D$.
+Their algorithm runs in time $D^(n^(O(k)))$ and outputs
+$D^(n^(O(k)))$ strata, where $k$ is the number of nonempty sets in the
+associated filtration. Rannou @Ran98 gives an upper bound for computing
+semialgebraic Whitney stratifications that is doubly exponential in the
+depth of the filtration. Helmer and Mohr @HM25 give faster algorithms for
+complex varieties and an algorithm for minimizing a stratification.
+Over $RR$ their stratification algorithm still applies, but minimization
+need not give a minimal real Whitney stratification @HM25[Rem.~3.10].
+As in our convention, the strata in @MR91 and @HM25 are the connected
+components of the differences of successive filtration sets. None of these
+works gives a lower bound.
 @cor-whitney-intro shows that doubly exponential growth in $m$ is
 unavoidable for the _number_ of connected strata, even for the zero set
 of a single quartic. The singly exponential smooth stratification scheme
 of Chazelle, Edelsbrunner, Guibas and Sharir @CEGS91 therefore cannot
 guarantee such conical neighbourhoods along all its cells.
+
+Grigoriev and Milman @GM12[§1] describe the validity of a doubly
+exponential lower bound on the computational complexity of stratifications
+as a long-standing problem. They propose to attack it by finding polynomial
+maps whose universal Thom--Whitney (a) stratification has quasistrata
+(associated with the Glaeser bundle) of degree doubly exponential in the
+dimension. In @GM12[§9] they note that only an exponential lower bound is
+obvious, and ask whether their doubly exponential upper bound is sharp.
+@cor-whitney-intro gives a different kind of obstruction. It is based on
+the cardinality of an intrinsically distinguished finite set, not on the
+degree of the strata. It is a lower bound on the size of the output when
+the connected strata are listed one by one, and it concerns
+Whitney (b) stratifications, which have the conical structure used in
+@prop-whitney. We do not claim that it settles the computational
+question of @GM12. An algorithm may output disconnected strata or
+describe unions of strata succinctly, for instance as algebraic sets, and
+such output models would need a separate analysis. In particular, the
+algorithms of @MR91 and @HM25 represent a stratification by its filtration.
+A doubly exponential number of connected strata does not by itself imply
+a doubly exponential number of filtration levels.
 
 == What the construction does not do
 
