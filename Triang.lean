@@ -22,3 +22,5 @@ import Triang.Quadratic
 import Triang.Torus
 import Triang.SharedSpheres
 import Triang.Hemisphere
+import Triang.TripleCoefficient
+import Triang.TripleHemisphere

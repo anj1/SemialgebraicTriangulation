@@ -1,13 +1,45 @@
 # Lower bounds for semialgebraic triangulation in Lean
 
 **Even a single quartic equation can require doubly exponentially many
-vertices.** For every `m ≥ 279`, there is a real polynomial of degree
-exactly four whose zero set is compact in `[-1,1]^m`. Every finite
-geometric simplicial complex homeomorphic to that zero set has at least
-`2^(2^⌊(m−279)/88⌋)` vertices. The homeomorphism can be arbitrary.
+vertices.** For any natural number `n`, set `r = ⌈√(3n+3)⌉` and
+`m₀ = 3n + 13 + 12r`. In every dimension `m ≥ m₀`, there is a real
+polynomial of degree exactly four whose zero set is compact in
+`[-1,1]^m`. Every finite geometric simplicial complex homeomorphic to
+that set has at least `2^(3^n)` vertices. The homeomorphism can be arbitrary.
 
-[Quadratic equations and the optimal triangulation exponent](paper/quadratic.typ)
-gives the argument. The following lower bounds are verified in Lean in
+## Stronger lower bound
+
+The theorems in `SemialgebraicTriangulation.Lower.Triple` use the integer
+identity `r = 1 + ⌊√(3n+2)⌋`.
+
+| Theorem | Input | Vertex lower bound |
+|---|---|---|
+| [`quartic_inputs`](Triang/TripleQuartic.lean) | One degree-four equation in any `m ≥ m₀` variables | `2^(3^n)` |
+| [`quadratic_inputs`](Triang/TripleQuartic.lean) | `12r + 19` quadratic or lower-degree equations in `m₀` variables | `2^(3^n)` |
+| [`contractible_inputs`](Triang/TripleHemisphere.lean) | One conjunction of weak quadratic inequalities in `m₀` variables, compact and contractible, formula size at most `48r + 82` | `2^(3^n)` |
+
+For every real `c < log₂(3)/3` and all sufficiently large `m`,
+[`lower_coefficient`](Triang/TripleCoefficient.lean) gives a quartic
+witness for which every triangulation has
+`log₂ log₂ (#vertices) / m ≥ c`. The same file gives an explicit
+additive error for the double logarithm of the face count in `face_bound`.
+
+[Tripling](Triang/Triple.lean) uses three coordinates to store two
+intermediate ratios with a common denominator. [Motion](Triang/Motion.lean)
+shows that invariance under continuous families of homeomorphisms starting
+at the identity suffices to force vertices. The [quadratic system](Triang/SelectorEquations.lean)
+stores the `3n+3` base coordinates in an `r × r` array, repeating entries
+if necessary. Four pairs of row and column selectors implement all cubic
+tests. The formal construction attaches circles along the equator of a
+larger sphere. [Local dimension](Triang/SelectorTopology.lean) singles out
+the sphere, and [limits along the circles](Triang/SelectorHard.lean) recover
+the tests on the equator. Cutting the sphere and circles in half gives
+the contractible version.
+
+## Original construction
+
+The [paper](paper/main.typ) presents the stronger bounds above. An earlier
+construction gives the following weaker bounds, verified in
 `SemialgebraicTriangulation.Lower.Quadratic`.
 
 | Theorem | Input | Vertex lower bound |
@@ -26,7 +58,8 @@ questions remain open.
 * Mathlib pinned to `d13f23b723b8a846827a245b89c10fc7d3f11612` (the revision used by
   `openai/math`), see `lakefile.lean`.
 * `lake exe cache get && lake build`. The file imports only the parts of Mathlib it needs.
-* Run `lake env lean Problems/linearTriangulationLowerBound.lean` to check
+* Run `lake env lean Problems/tripleTriangulationLowerBound.lean` for the stronger
+  results and `lake env lean Problems/linearTriangulationLowerBound.lean` for the original ones to check
   the expanded statements and print the axiom dependencies.
 * Run `lake env lean Problems/not_singlyExpTriangulation.lean` and
   `lake env lean Problems/not_singlyExpEffectiveTriangulation.lean` to check the
